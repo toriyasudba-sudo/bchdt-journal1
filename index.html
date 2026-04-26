@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Журнал БЧДТ — Узнай свою подсказку</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600&family=Cormorant+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --rose:#C27E8A;
+  --rose-light:#E8C4CB;
+  --rose-pale:#F5E8EB;
+  --rose-dim:#7A4F57;
+  --rose-deep:#3D2028;
+  --bg:#0D090A;
+  --bg2:#160D10;
+  --bg3:#1E1115;
+  --bg4:#261620;
+  --text:#D9C4C8;
+  --text-dim:#7A636A;
+}
+
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Cormorant Garamond',Georgia,serif;overflow-x:hidden}
+
+/* ── particles ── */
+.particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.pt{position:absolute;border-radius:50%;background:var(--rose);animation:ptAnim var(--d,4s) ease-in-out infinite var(--dl,0s)}
+@keyframes ptAnim{0%,100%{opacity:.05;transform:scale(1) translateY(0)}50%{opacity:var(--pk,.3);transform:scale(1.4) translateY(-2px)}}
+
+/* ── soft radial glow at top center ── */
+.glow{position:fixed;top:-20%;left:50%;transform:translateX(-50%);width:600px;height:500px;background:radial-gradient(ellipse,rgba(194,126,138,.07) 0%,transparent 70%);pointer-events:none;z-index:0}
+.vignette{position:fixed;inset:0;background:radial-gradient(ellipse 80% 80% at 50% 50%,transparent 30%,rgba(13,9,10,.85) 100%);pointer-events:none;z-index:0}
+
+.page{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:56px 24px 80px}
+
+/* ════ HEADER ════ */
+.header{text-align:center;margin-bottom:52px;animation:fadeDown 1.2s ease both}
+
+.channel-label{font-family:'Cormorant SC',serif;font-size:10px;font-weight:300;letter-spacing:.42em;color:var(--rose-dim);margin-bottom:30px}
+
+/* ── emblem ── */
+.emblem-wrap{position:relative;width:160px;height:160px;margin:0 auto 26px}
+
+.ring-outer{position:absolute;inset:0;border-radius:50%;border:.5px solid rgba(194,126,138,.18);animation:spinCW 70s linear infinite}
+.ring-outer::before{content:'';position:absolute;inset:-6px;border-radius:50%;border:.5px dashed rgba(194,126,138,.1)}
+.ring-mid{position:absolute;inset:12px;border-radius:50%;border:.5px dashed rgba(194,126,138,.2);animation:spinCCW 45s linear infinite}
+.ring-inner-static{position:absolute;inset:20px;border-radius:50%;border:.5px solid rgba(194,126,138,.3)}
+
+/* журнал badge — rotates */
+.journal-rotor{
+  position:absolute;inset:30px;border-radius:50%;
+  background:radial-gradient(circle at 50% 38%,#2A1318 0%,#0D090A 100%);
+  display:flex;align-items:center;justify-content:center;
+  animation:spinCW 20s linear infinite;
+  cursor:default
+}
+.journal-rotor:hover{animation-play-state:paused}
+
+.journal-inner{display:flex;align-items:flex-end;line-height:1;animation:spinCCW 20s linear infinite}
+.journal-inner:hover{animation-play-state:paused}
+
+.j-letter{
+  font-family:'Cormorant Garamond',serif;
+  font-size:50px;font-weight:300;font-style:italic;
+  color:var(--rose);line-height:1;display:block;
+  letter-spacing:-.02em
+}
+.j-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:400;font-style:normal;
+  color:var(--rose);line-height:1;
+  margin-bottom:3px;margin-left:-1px
+}
+
+/* tick marks */
+.ticks{position:absolute;inset:20px;border-radius:50%;pointer-events:none}
+.tick{position:absolute;left:50%;width:1px;transform-origin:0 56px;background:var(--rose-dim)}
+
+@keyframes spinCW{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spinCCW{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+
+.site-title{font-family:'Cormorant SC',serif;font-size:16px;font-weight:300;letter-spacing:.26em;color:var(--rose)}
+
+/* ════ TAGLINE ════ */
+.tagline-wrap{text-align:center;margin-bottom:14px;animation:fadeUp 1.2s ease both;animation-delay:.15s}
+.tagline{font-size:clamp(24px,5vw,38px);font-weight:300;font-style:italic;color:var(--rose-light);line-height:1.3;letter-spacing:.01em}
+.tagline em{font-style:normal;font-weight:500;color:var(--rose)}
+.subtitle{font-size:15px;font-weight:300;color:var(--text-dim);letter-spacing:.06em;text-align:center;line-height:1.85;max-width:380px;animation:fadeIn 1.5s ease both;animation-delay:.3s}
+
+/* ── ornament ── */
+.divider{display:flex;align-items:center;gap:14px;width:100%;max-width:420px;margin:40px auto;animation:fadeIn 1.4s ease both;animation-delay:.4s}
+.divider-line{flex:1;height:.5px;background:linear-gradient(to right,transparent,var(--rose-dim),transparent)}
+.divider-lozenge{width:6px;height:6px;background:var(--rose-dim);transform:rotate(45deg);flex-shrink:0}
+
+/* ════ ORACLE ════ */
+.oracle-section{width:100%;max-width:500px;animation:fadeUp 1.2s ease both;animation-delay:.5s}
+
+.oracle-instruction{text-align:center;padding:40px 16px 44px}
+.inst-line1{font-size:clamp(19px,3.5vw,26px);font-weight:300;font-style:italic;color:var(--text-dim);letter-spacing:.03em;margin-bottom:22px}
+.inst-dots{display:flex;justify-content:center;gap:9px}
+.inst-dots span{width:3px;height:3px;border-radius:50%;background:var(--rose-dim);animation:dotPulse 1.8s ease-in-out infinite}
+.inst-dots span:nth-child(2){animation-delay:.3s}
+.inst-dots span:nth-child(3){animation-delay:.6s}
+.inst-line2{font-size:clamp(19px,3.5vw,26px);font-weight:300;font-style:italic;color:var(--rose);letter-spacing:.03em;margin-top:22px}
+@keyframes dotPulse{0%,100%{opacity:.2;transform:scale(1)}50%{opacity:.7;transform:scale(1.5)}}
+
+.reveal-btn{
+  display:block;width:100%;padding:17px 28px;
+  background:transparent;border:.5px solid var(--rose-dim);
+  color:var(--rose);font-family:'Cormorant SC',serif;
+  font-size:12px;font-weight:400;letter-spacing:.36em;
+  cursor:pointer;transition:all .4s;position:relative;overflow:hidden
+}
+.reveal-btn::before{content:'';position:absolute;inset:0;background:rgba(194,126,138,.07);transform:scaleX(0);transform-origin:left;transition:transform .45s ease}
+.reveal-btn:hover::before{transform:scaleX(1)}
+.reveal-btn:hover{border-color:var(--rose);color:var(--rose-light)}
+.reveal-btn:active{transform:scale(.99)}
+
+/* ── spinner ── */
+.loading-ring{display:none;width:42px;height:42px;border:.5px solid rgba(194,126,138,.15);border-top-color:var(--rose);border-radius:50%;animation:spin .85s linear infinite;margin:44px auto}
+.loading-ring.show{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ════ RESULT ════ */
+.result-section{width:100%;max-width:500px;margin-top:48px;display:none;flex-direction:column;align-items:center}
+.result-section.visible{display:flex;animation:fadeUp .8s cubic-bezier(.22,1,.36,1) both}
+
+.result-eyebrow{font-family:'Cormorant SC',serif;font-size:10px;letter-spacing:.4em;color:var(--rose-dim);margin-bottom:22px}
+
+/* ─── card flip ─── */
+.card-scene{width:270px;height:405px;perspective:1000px;margin-bottom:30px;cursor:pointer}
+.card-flipper{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,0,.2,1)}
+.card-flipper.flipped{transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+
+/* back */
+.card-back{background:var(--bg4);display:flex;align-items:center;justify-content:center;border:.5px solid var(--rose-deep)}
+.card-back-inner{display:flex;flex-direction:column;align-items:center;gap:14px}
+.cb-j{font-family:'Cormorant Garamond',serif;font-size:56px;font-weight:300;font-style:italic;color:var(--rose-deep);line-height:1;opacity:.7}
+.cb-line{width:36px;height:.5px;background:var(--rose-deep)}
+.cb-label{font-family:'Cormorant SC',serif;font-size:9px;letter-spacing:.32em;color:var(--rose-dim);opacity:.5}
+
+/* front */
+.card-front{transform:rotateY(180deg);overflow:hidden;border:.5px solid rgba(194,126,138,.25);position:relative}
+.card-img{width:100%;height:100%;object-fit:cover;display:block}
+.card-front::before{content:'';position:absolute;top:6px;left:6px;width:13px;height:13px;border-top:.5px solid rgba(194,126,138,.5);border-left:.5px solid rgba(194,126,138,.5);z-index:2;pointer-events:none}
+.card-front::after{content:'';position:absolute;bottom:6px;right:6px;width:13px;height:13px;border-bottom:.5px solid rgba(194,126,138,.5);border-right:.5px solid rgba(194,126,138,.5);z-index:2;pointer-events:none}
+
+.zoom-hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-family:'Cormorant SC',serif;font-size:9px;letter-spacing:.22em;color:rgba(194,126,138,.65);background:rgba(13,9,10,.72);padding:4px 10px;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap;z-index:3}
+.card-scene:hover .zoom-hint{opacity:1}
+
+.result-caption{font-size:clamp(17px,3.5vw,23px);font-weight:300;font-style:italic;color:var(--rose-light);text-align:center;letter-spacing:.04em;line-height:1.45;margin-bottom:6px}
+.result-caption strong{font-style:normal;font-weight:500;color:var(--rose)}
+.result-sub{font-family:'Cormorant SC',serif;font-size:10px;letter-spacing:.3em;color:var(--rose-dim);margin-bottom:34px}
+
+.again-btn{background:transparent;border:none;color:var(--rose-dim);font-family:'Cormorant SC',serif;font-size:10px;letter-spacing:.28em;cursor:pointer;padding:8px 14px;transition:color .3s;display:flex;align-items:center;gap:10px}
+.again-btn::before,.again-btn::after{content:'—';opacity:.4}
+.again-btn:hover{color:var(--rose)}
+
+/* ════ LIGHTBOX ════ */
+.lightbox{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:rgba(10,6,7,.94);cursor:zoom-out}
+.lightbox.open{display:flex;animation:fadeIn .22s ease both}
+.lightbox img{max-width:92vw;max-height:90vh;object-fit:contain;border:.5px solid rgba(194,126,138,.18);animation:lbIn .3s cubic-bezier(.22,1,.36,1) both}
+@keyframes lbIn{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+.lb-close{position:absolute;top:20px;right:22px;font-family:'Cormorant SC',serif;font-size:11px;letter-spacing:.28em;color:var(--rose-dim);cursor:pointer;background:none;border:none;padding:8px}
+.lb-close:hover{color:var(--rose)}
+
+/* ════ ABOUT ════ */
+.about-section{width:100%;max-width:460px;margin:68px auto 0;padding-top:40px;border-top:.5px solid rgba(194,126,138,.1);animation:fadeIn 1.8s ease both;animation-delay:.8s}
+.about-label{font-family:'Cormorant SC',serif;font-size:10px;letter-spacing:.4em;color:var(--rose-dim);text-align:center;margin-bottom:18px}
+.about-text{font-size:15px;font-weight:300;color:var(--text-dim);line-height:1.95;text-align:center;font-style:italic;letter-spacing:.02em}
+.about-text em{font-style:normal;color:rgba(194,126,138,.5)}
+
+.footer{margin-top:auto;padding-top:68px;text-align:center}
+.footer-logo{font-family:'Cormorant SC',serif;font-size:10px;letter-spacing:.42em;color:var(--rose-dim);opacity:.45}
+
+/* ════ ANIMS ════ */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+@media(max-width:480px){
+  .page{padding:36px 16px 56px}
+  .emblem-wrap{width:136px;height:136px}
+  .j-letter{font-size:40px}.j-num{font-size:18px}
+  .ticks .tick{transform-origin:0 46px}
+  .ring-inner-static{inset:16px}.ticks{inset:16px}
+  .card-scene{width:240px;height:360px}
+}
+</style>
+</head>
+<body>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lb-close" onclick="closeLightbox()">Закрыть</button>
+  <img id="lbImg" src="" alt="Подсказка БЧДТ">
+</div>
+
+<div class="particles" id="particles"></div>
+<div class="glow"></div>
+<div class="vignette"></div>
+
+<div class="page">
+
+  <header class="header">
+    <div class="channel-label">Подписчики канала Журнал БЧДТ</div>
+
+    <div class="emblem-wrap" aria-label="Эмблема Журнал БЧДТ №1">
+      <div class="ring-outer"></div>
+      <div class="ring-mid"></div>
+      <div class="ring-inner-static"></div>
+      <div class="ticks" id="ticks"></div>
+      <div class="journal-rotor" title="Наведи для паузы">
+        <div class="journal-inner">
+          <span class="j-letter">Б</span>
+          <span class="j-num">1</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="site-title">Журнал БЧДТ</div>
+  </header>
+
+  <div class="tagline-wrap">
+    <p class="tagline">Узнай свою <em>подсказку</em> от БЧДТ</p>
+  </div>
+  <p class="subtitle">Задумай номер строки — и журнал откроет тебе знак</p>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-lozenge"></div>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="oracle-section">
+    <div class="oracle-instruction">
+      <p class="inst-line1">Подумай о своём запросе</p>
+      <div class="inst-dots"><span></span><span></span><span></span></div>
+      <p class="inst-line2">Задумай номер строки</p>
+    </div>
+    <button class="reveal-btn" id="revealBtn" onclick="revealSign()">
+      Как будешь готова — открывай свой знак
+    </button>
+  </div>
+
+  <div class="loading-ring" id="loadingRing"></div>
+
+  <div class="result-section" id="resultSection">
+    <div class="result-eyebrow">Твоя подсказка</div>
+
+    <div class="card-scene" id="cardScene" onclick="flipAndZoom()">
+      <div class="card-flipper" id="cardFlipper">
+        <div class="card-face card-back">
+          <div class="card-back-inner">
+            <span class="cb-j">Б</span>
+            <div class="cb-line"></div>
+            <span class="cb-label">БЧДТ · №1</span>
+          </div>
+        </div>
+        <div class="card-face card-front">
+          <img class="card-img" id="cardImg" src="" alt="Подсказка БЧДТ">
+          <div class="zoom-hint">Нажми для увеличения</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="result-caption">Вот твоя подсказка от <strong>Журнала БЧДТ</strong></p>
+    <div class="result-sub">Больше, чем детокс тела · Выпуск №1</div>
+    <button class="again-btn" onclick="resetOracle()">Спросить снова</button>
+  </div>
+
+  <div class="about-section">
+    <div class="about-label">О журнале</div>
+    <p class="about-text">
+      <em>БЧДТ</em> — это журнал для женщин, которые внешне справляются,
+      но внутри устали жить на напряжении. Он помогает замедлиться,
+      услышать себя и сделать первый шаг навстречу себе.
+    </p>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-logo">Журнал БЧДТ · Выпуск №1 · Подписчикам</div>
+  </footer>
+
+</div>
+
+<script>
+const TOTAL = 51; // pages 6-56 of the journal
+
+/* particles */
+(function(){
+  const c = document.getElementById('particles');
+  for(let i=0;i<45;i++){
+    const s = document.createElement('div');
+    s.className='pt';
+    const sz = Math.random()*2+.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${3+Math.random()*4}s;--dl:-${Math.random()*7}s;--pk:${.12+Math.random()*.35};`;
+    c.appendChild(s);
+  }
+})();
+
+/* ticks */
+(function(){
+  const w = document.getElementById('ticks');
+  const r = 56;
+  for(let i=0;i<36;i++){
+    const t = document.createElement('div');
+    t.className='tick';
+    const maj = i%9===0, min = i%3===0;
+    t.style.cssText=`height:${maj?10:min?6:4}px;opacity:${maj?.55:min?.3:.15};transform:rotate(${i*10}deg);transform-origin:0 ${r}px;`;
+    w.appendChild(t);
+  }
+})();
+
+let isFlipped=false, currentNum=null;
+
+function revealSign(){
+  const btn=document.getElementById('revealBtn');
+  btn.style.pointerEvents='none'; btn.style.opacity='.4';
+  document.getElementById('loadingRing').classList.add('show');
+  document.getElementById('resultSection').classList.remove('visible');
+
+  setTimeout(()=>{
+    document.getElementById('loadingRing').classList.remove('show');
+    currentNum = Math.floor(Math.random()*TOTAL)+1;
+    document.getElementById('cardImg').src = `image_${currentNum}.png`;
+    isFlipped=false;
+    document.getElementById('cardFlipper').classList.remove('flipped');
+    document.getElementById('resultSection').classList.add('visible');
+    btn.style.pointerEvents=''; btn.style.opacity='1';
+    setTimeout(()=>{
+      document.getElementById('cardFlipper').classList.add('flipped');
+      isFlipped=true;
+    },600);
+    document.getElementById('resultSection').scrollIntoView({behavior:'smooth',block:'center'});
+  },1800);
+}
+
+function flipAndZoom(){
+  if(!isFlipped){
+    isFlipped=true;
+    document.getElementById('cardFlipper').classList.add('flipped');
+  } else { openLightbox(); }
+}
+
+function openLightbox(){
+  if(!currentNum) return;
+  document.getElementById('lbImg').src=`image_${currentNum}.png`;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeLightbox(); });
+
+function resetOracle(){
+  document.getElementById('resultSection').classList.remove('visible');
+  isFlipped=false; currentNum=null;
+  document.getElementById('cardFlipper').classList.remove('flipped');
+  document.querySelector('.oracle-section').scrollIntoView({behavior:'smooth',block:'center'});
+}
+</script>
+</body>
+</html>
